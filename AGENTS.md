@@ -214,3 +214,32 @@ git pull --rebase && git push
 - Resolve conflicts in YOUR files only
 - If conflict is in a file you didn't modify, abort and ask the user
 - NEVER force push
+
+## MediaMarrk Fork Context (pi-core)
+
+### Mission
+- This repository is `MediaMarrk/pi-core`, a public fork/mirror of `badlogic/pi-mono`.
+- Keep this fork close to upstream and carry only minimal, well-scoped fork patches.
+- Agency product features belong in `MediaMarrk/marrk-platform`, not in this repo.
+
+### Required Knowledge For Agents
+- Upstream remote: `upstream=https://github.com/badlogic/pi-mono.git`
+- Origin remote: `origin=https://github.com/MediaMarrk/pi-core.git`
+- Upstream sync cadence: weekly (or as needed) using `sync/upstream-YYYY-MM-DD` rebased on `upstream/main`.
+- `main` branch protection currently requires `CI / build-check-test (pull_request)`.
+- Solo operator mode: no required PR review is configured right now.
+- Never add client data, secrets, internal agency prompts, or proprietary business workflows here.
+- Generic fixes should be upstreamed whenever possible to reduce long-term fork drift.
+
+### Fork Change Policy
+- Allowed in this repo: upstream sync work, framework/core fixes, minimal compatibility patches needed by `marrk-platform`.
+- Not allowed in this repo: retail-media business logic, customer-specific connectors, campaign operations workflows, tenant policy code.
+- If a request is business-domain specific, move implementation to `marrk-platform`.
+
+### Quick Agent Summary (Merged from AGENT.md)
+- `pi-core` is MediaMarrk's public fork/mirror of `badlogic/pi-mono`.
+- Keep the fork close to upstream and avoid proprietary product logic in this repository.
+- Sync workflow: create `sync/upstream-YYYY-MM-DD`, rebase onto `upstream/main`, open PR to `main`.
+- Do not commit customer data, secrets, or internal agency workflows.
+- Domain/product work belongs in `MediaMarrk/marrk-platform`.
+- Prefer upstream contributions for reusable changes.
