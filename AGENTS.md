@@ -243,3 +243,36 @@ git pull --rebase && git push
 - Do not commit customer data, secrets, or internal agency workflows.
 - Domain/product work belongs in `MediaMarrk/marrk-platform`.
 - Prefer upstream contributions for reusable changes.
+
+## GitHub Context & Rules (MediaMarrk/pi-core)
+
+### Repository Identity
+- GitHub repository: `MediaMarrk/pi-core`
+- Upstream source: `badlogic/pi-mono`
+- Local remotes should map to:
+  - `origin=https://github.com/MediaMarrk/pi-core.git`
+  - `upstream=https://github.com/badlogic/pi-mono.git`
+
+### Branching Rules
+- Branch naming:
+  - Upstream sync branches: `sync/upstream-YYYY-MM-DD`
+  - Feature/fix/doc branches created by coding agents: `codex/<topic>`
+- Never commit directly to `main`.
+- Keep branch purpose scoped to one concern (sync vs docs vs code fix).
+
+### PR Rules
+- Always open PRs against `main`.
+- For sync work, rebase branch on `upstream/main` before opening PR.
+- Use `gh` with explicit repo target to avoid cross-repo mistakes:
+  - `gh pr create -R MediaMarrk/pi-core ...`
+  - `gh pr view -R MediaMarrk/pi-core <number>`
+  - `gh pr merge -R MediaMarrk/pi-core <number> ...`
+
+### Protection & Check Rules
+- Current required status check on `main`: `CI / build-check-test (pull_request)`.
+- Solo-operator mode is active: required pull-request reviews may be disabled.
+- If GitHub shows a stuck "Expected" check, verify required-status-check config before rerunning workflows.
+
+### Cross-Repo Coordination
+- If a change is domain/business specific, do not implement in `pi-core`; move it to `MediaMarrk/marrk-platform`.
+- If `marrk-platform` needs core capability changes, implement minimal patch in `pi-core` and link both PRs.
