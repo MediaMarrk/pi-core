@@ -214,3 +214,96 @@ git pull --rebase && git push
 - Resolve conflicts in YOUR files only
 - If conflict is in a file you didn't modify, abort and ask the user
 - NEVER force push
+
+## MediaMarrk Fork Context (pi-core)
+
+### Mission
+- This repository is `MediaMarrk/pi-core`, a public fork/mirror of `badlogic/pi-mono`.
+- Keep this fork close to upstream and carry only minimal, well-scoped fork patches.
+- Agency product features belong in `MediaMarrk/marrk-platform`, not in this repo.
+
+### Required Knowledge For Agents
+- Upstream remote: `upstream=https://github.com/badlogic/pi-mono.git`
+- Origin remote: `origin=https://github.com/MediaMarrk/pi-core.git`
+- Upstream sync cadence: weekly (or as needed) using `sync/upstream-YYYY-MM-DD` rebased on `upstream/main`.
+- `main` branch protection currently requires `CI / build-check-test (pull_request)`.
+- Solo operator mode: no required PR review is configured right now.
+- Never add client data, secrets, internal agency prompts, or proprietary business workflows here.
+- Generic fixes should be upstreamed whenever possible to reduce long-term fork drift.
+
+### Fork Change Policy
+- Allowed in this repo: upstream sync work, framework/core fixes, minimal compatibility patches needed by `marrk-platform`.
+- Not allowed in this repo: retail-media business logic, customer-specific connectors, campaign operations workflows, tenant policy code.
+- If a request is business-domain specific, move implementation to `marrk-platform`.
+
+### Quick Agent Summary (Merged from AGENT.md)
+- `pi-core` is MediaMarrk's public fork/mirror of `badlogic/pi-mono`.
+- Keep the fork close to upstream and avoid proprietary product logic in this repository.
+- Sync workflow: create `sync/upstream-YYYY-MM-DD`, rebase onto `upstream/main`, open PR to `main`.
+- Do not commit customer data, secrets, or internal agency workflows.
+- Domain/product work belongs in `MediaMarrk/marrk-platform`.
+- Prefer upstream contributions for reusable changes.
+
+## GitHub Context & Rules (MediaMarrk/pi-core)
+
+### Repository Identity
+- GitHub repository: `MediaMarrk/pi-core`
+- Upstream source: `badlogic/pi-mono`
+- Local remotes should map to:
+  - `origin=https://github.com/MediaMarrk/pi-core.git`
+  - `upstream=https://github.com/badlogic/pi-mono.git`
+
+### Branching Rules
+- Branch naming:
+  - Upstream sync branches: `sync/upstream-YYYY-MM-DD`
+  - Feature/fix/doc branches created by coding agents: `codex/<topic>`
+- Never commit directly to `main`.
+- Keep branch purpose scoped to one concern (sync vs docs vs code fix).
+
+### PR Rules
+- Always open PRs against `main`.
+- For sync work, rebase branch on `upstream/main` before opening PR.
+- Use `gh` with explicit repo target to avoid cross-repo mistakes:
+  - `gh pr create -R MediaMarrk/pi-core ...`
+  - `gh pr view -R MediaMarrk/pi-core <number>`
+  - `gh pr merge -R MediaMarrk/pi-core <number> ...`
+
+### Protection & Check Rules
+- Current required status check on `main`: `CI / build-check-test (pull_request)`.
+- Solo-operator mode is active: required pull-request reviews may be disabled.
+- If GitHub shows a stuck "Expected" check, verify required-status-check config before rerunning workflows.
+
+### Cross-Repo Coordination
+- If a change is domain/business specific, do not implement in `pi-core`; move it to `MediaMarrk/marrk-platform`.
+- If `marrk-platform` needs core capability changes, implement minimal patch in `pi-core` and link both PRs.
+
+## RMN Mission Control Context (Downstream: marrk-platform)
+
+This repository supplies generic primitives for the RMN workflow system implemented in `MediaMarrk/marrk-platform`.
+
+### Workflow IDs to Recognize
+- `WF_DAILY_OPS_RUN`
+- `WF_WEEKLY_PLAN`
+- `WF_CAMPAIGN_BUILD`
+- `WF_QA_PREFLIGHT`
+- `WF_WEEKLY_REPORTING`
+- `WF_QUERY_REVIEW`
+- `WF_CHANGE_LOG`
+- `WF_ASSET_TRACKING`
+- `WF_LESSON_CAPTURE`
+
+### Core Rules for Requests Coming from RMN Workflow Needs
+- Keep implementations domain-agnostic: no retailer names or campaign heuristics in core behavior.
+- Prefer extension points/hooks/events over one-off workflow-specific branching.
+- Protect auditability contracts: tool events and status transitions must remain deterministic.
+- If adding/adjusting APIs for Mission Control needs, document expected event/shape semantics.
+
+### Invariants to Preserve for Human-in-the-Loop Operations
+- No silent state transitions in agent/runtime events.
+- Tool-call lifecycle must remain traceable from start to completion/error.
+- Retry/abort paths should preserve enough context for operator review in downstream UI.
+- Breaking behavior changes require explicit downstream coordination note.
+
+### GitHub Coordination Rule for Cross-repo Work
+- When a `pi-core` PR supports `marrk-platform`, link both PRs explicitly.
+- Use explicit `gh -R MediaMarrk/pi-core` commands to avoid pushing changes to the wrong repository.
