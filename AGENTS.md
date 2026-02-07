@@ -276,3 +276,34 @@ git pull --rebase && git push
 ### Cross-Repo Coordination
 - If a change is domain/business specific, do not implement in `pi-core`; move it to `MediaMarrk/marrk-platform`.
 - If `marrk-platform` needs core capability changes, implement minimal patch in `pi-core` and link both PRs.
+
+## RMN Mission Control Context (Downstream: marrk-platform)
+
+This repository supplies generic primitives for the RMN workflow system implemented in `MediaMarrk/marrk-platform`.
+
+### Workflow IDs to Recognize
+- `WF_DAILY_OPS_RUN`
+- `WF_WEEKLY_PLAN`
+- `WF_CAMPAIGN_BUILD`
+- `WF_QA_PREFLIGHT`
+- `WF_WEEKLY_REPORTING`
+- `WF_QUERY_REVIEW`
+- `WF_CHANGE_LOG`
+- `WF_ASSET_TRACKING`
+- `WF_LESSON_CAPTURE`
+
+### Core Rules for Requests Coming from RMN Workflow Needs
+- Keep implementations domain-agnostic: no retailer names or campaign heuristics in core behavior.
+- Prefer extension points/hooks/events over one-off workflow-specific branching.
+- Protect auditability contracts: tool events and status transitions must remain deterministic.
+- If adding/adjusting APIs for Mission Control needs, document expected event/shape semantics.
+
+### Invariants to Preserve for Human-in-the-Loop Operations
+- No silent state transitions in agent/runtime events.
+- Tool-call lifecycle must remain traceable from start to completion/error.
+- Retry/abort paths should preserve enough context for operator review in downstream UI.
+- Breaking behavior changes require explicit downstream coordination note.
+
+### GitHub Coordination Rule for Cross-repo Work
+- When a `pi-core` PR supports `marrk-platform`, link both PRs explicitly.
+- Use explicit `gh -R MediaMarrk/pi-core` commands to avoid pushing changes to the wrong repository.
